@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>SeekNotes</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      background: #1a0a0f; color: #f8f2f4; font-family: system-ui, sans-serif; 
+      min-height: 100vh; 
+    }
+    .toast { 
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); 
+      background: #d41e2f; color: white; padding: 12px 24px; border-radius: 25px; 
+      opacity: 0; transition: all 0.3s; z-index: 1000; 
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(-10px); }
+    header { 
+      background: #2a1219; padding: 15px 20px; display: flex; justify-content: space-between; 
+      position: sticky; top: 0; 
+    }
+    .logo { font-weight: bold; font-size: 1.2rem; cursor: pointer; }
+    main { max-width: 1000px; margin: 20px auto; padding: 0 20px; }
+    .page { display: none; }
+    .page.active { display: block; }
+    textarea { 
+      width: 100%; height: 400px; background: #130b11; border: none; 
+      color: #f8f2f4; font-family: monospace; font-size: 16px; padding: 20px; 
+      border-radius: 8px; resize: vertical; 
+    }
+    .btn-save { 
+      background: rgba(212,30,47,0.2); color: white; border: 1px solid rgba(255,255,255,0.2); 
+      padding: 12px 30px; border-radius: 25px; font-weight: 600; cursor: pointer; 
+      backdrop-filter: blur(10px); 
+    }
+    .notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+    .note-card { 
+      background: #26111a; border: 1px solid #3a1f27; border-radius: 8px; 
+      padding: 20px; cursor: pointer; transition: all 0.2s; 
+    }
+    .note-card:hover { border-color: #d41e2f; transform: translateY(-2px); }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+  
+  <header>
+    <div class="logo" onclick="showPage('editor')">SeekNotes</div>
+    <nav>
+      <a href="#" onclick="showPage('editor')" style="margin-right: 20px; color: #f8f2f4;">New Note</a>
+      <a href="#" onclick="showPage('public')">Public Notes</a>
+    </nav>
+  </header>
+
+  <main>
+    <div id="editor" class="page active">
+      <h1>Create Note</h1>
+      <textarea id="noteContent" placeholder="Type your note here..."></textarea>
+      <br><br>
+      <button class="btn-save" onclick="createNote()">Save Note</button>
+    </div>
+
+    <div id="public" class="page">
+      <h1>Public Notes</h1>
+      <div id="notesGrid" style="margin-top: 20px;">
+        <p>Loading notes...</p>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js';
+    import { getFirestore, collection, addDoc, getDocs, query, where, orderBy, serverTimestamp, limit } from 'https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD9Jg
